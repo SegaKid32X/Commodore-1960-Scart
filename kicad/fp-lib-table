@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "scart1960")(type "KiCad")(uri "${KIPRJMOD}/scart1960.pretty")(options "")(descr "SCART adapter footprints"))
+)
