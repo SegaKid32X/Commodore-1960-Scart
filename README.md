@@ -1,11 +1,11 @@
-# SCART → Commodore 1960 sync adapter (v5)
+# SCART → Commodore 1960 sync adapter (v5.1)
 
-![Top and bottom renders of the board, made from the Gerber files](images/scart1960_v5_preview.png)
+![Top and bottom renders of the board, made from the Gerber files](images/scart1960_v5.1_preview.png)
 
 Console RGB from a right-angle SCART socket passes straight through to the Commodore 1960's VGA input. An LM1881M takes sync off the composite video on SCART pin 20 and outputs csync on VGA pin 13 (H) and V sync on VGA pin 14. An optional 74HCT125 buffers both sync lines. Console stereo audio comes out on a PJ-307 3.5 mm jack, since the 1960 has no audio. The jack is optional; see "Video without the audio jack" below.
 
 ## Repository layout
-- `gerbers/scart1960_v5_gerbers.zip`: fab files (Gerber X2 + Excellon). This is the only file a board house needs.
+- `gerbers/scart1960_v5.1_gerbers.zip`: fab files (Gerber X2 + Excellon). This is the only file a board house needs.
 - `kicad/`: KiCad 7 board and project, plus `scart1960.pretty` (the SCART and PJ-307 footprints) and `fp-lib-table`.
 - `BOM.csv`: parts list.
 - `ASSEMBLY.md`: step-by-step assembly guide with a labelled assembly drawing (part placement, pin 1 and polarity, build options, checks before power).
@@ -15,7 +15,7 @@ There is no schematic file: the board was generated directly. The circuit is doc
 
 ## Fab settings
 - 60 × 70 mm, 2 layers, 1.6 mm FR-4, 1 oz copper. Any color and surface finish.
-- Upload `gerbers/scart1960_v5_gerbers.zip` as-is.
+- Upload `gerbers/scart1960_v5.1_gerbers.zip` as-is.
 - Checked against both JLCPCB's and PCBWay's published minimums:
   - Annular ring ≥ 0.15 mm
   - Drill ≥ 0.3 mm
@@ -28,6 +28,13 @@ There is no schematic file: the board was generated directly. The circuit is doc
   - J4 pin row: 0.9 × 1.9 mm
   - J4 sleeve: 1.1 × 2.3 mm
 - J4 peg holes: 1.5 mm non-plated, at least 0.9 mm from the board edge
+
+## What changed in v5.1
+- **Component values are printed on the top silkscreen.**
+  - Resistor values sit inside each resistor outline, with the reference just past the end pad.
+  - The capacitors, LM1881, 74HCT125 and fuse have their value beside or inside the part.
+  - Every label was checked against the pads (at least 0.15 mm clear of each solder-mask opening), the holes, the other silkscreen and the board edge.
+- **Only the silkscreen changed.** The copper, solder mask, paste, outline and drill files are identical to v5 apart from timestamps, so every v5 electrical and connectivity check still applies.
 
 ## What changed in v5
 - **J4 is now a PJ-307, the common 5-pin through-hole 3.5 mm stereo jack** sold cheaply on AliExpress. It replaces the CUI SJ1-3533NG.

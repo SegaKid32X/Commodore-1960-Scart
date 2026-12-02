@@ -1,8 +1,8 @@
-# Assembly guide (v5)
+# Assembly guide (v5.1)
 
-![Assembly drawing, top view](images/scart1960_v5_assembly.png)
+![Assembly drawing, top view](images/scart1960_v5.1_assembly.png)
 
-All parts go on the top side, the side with the white part labels. Red marks in the drawing show pin 1 and polarity. Blue parts are optional or depend on your build choices. The full parts list is in [BOM.csv](BOM.csv).
+All parts go on the top side, the side with the white part labels. Each part's value is printed on the board next to it. Red marks in the drawing show pin 1 and polarity. Blue parts are optional or depend on your build choices. The full parts list is in [BOM.csv](BOM.csv).
 
 ## Before you start
 - **Fit check before ordering.** Print the board at 100% and press your SCART socket, HD15 and PJ-307 onto it (see the README).
