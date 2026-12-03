@@ -59,13 +59,32 @@ Low parts first, connectors last.
 Follow the bring-up procedure in the [README](README.md#bring-up-procedure). In short:
 1. **Power from USB only.** C6 should read 4.75–5.25 V, and the board should draw no more than tens of mA.
 2. **Check sync before connecting the monitor.** Connect the console, then probe R6's and R7's right-hand pads. R6 should show csync at about 15.7 kHz. R7 should show low pulses about 230 µs wide at 50/60 Hz.
-3. **Connect the 1960** with its Mono/Color switch set to color. Adjust H phase and width as needed.
+3. **Connect the 1960** with its Mono/Color switch set to color, then set up the picture as described in [Setting up the 1960](#setting-up-the-1960).
+
+## Setting up the 1960
+These are adjustments on the monitor, not changes to the board. They come from the Commodore 1960 service manual (PN 400419-01, January 1992).
+
+- **Picture height.** The 1960 handles 15 kHz input with its "CGA" preset, which is factory-set so CGA's 200 visible lines fill 180 mm of screen. A console draws 224–240 lines, so expect the picture to come out about 13–21% too tall, with the top and bottom cut off. Turn the front **Vert. Size** knob down. If it runs out of range, the 15 kHz preset itself is **VR113** inside the monitor (manual page 9). Only open the case if you know how to work safely around CRT high voltage.
+- **Centering and width.** Center the picture with the front **Horiz. Phase** knob. **ADD Width** adds width if the picture is narrow.
+- **Sync polarity (only if the height can't be fixed).** Build with the 74HCT125 as listed; this is only a fallback. The 1960 accepts H and V sync of either polarity, and this board outputs negative-going sync, the LM1881's native polarity. The factory 15 kHz preset was set up with positive H and V sync, though, and the 1960 uses sync polarity to choose its size presets. If 240p lands on a preset that Vert. Size can't correct, you can flip both syncs without changing the board:
+  1. Use a **74HCT86** in U2's socket instead of the 74HCT125, with JP1 and JP2 open.
+  2. Bend **pins 1 and 4** out so they don't enter the socket, and wire both to **pin 14** (+5 V).
+
+  With pins 1 and 4 high, the 74HCT86's gates invert the csync and V sync. Plugged in normally, a 74HCT86 acts just like the 74HCT125 on this board, because those two pins are grounded. This fix hasn't been tested on hardware.
+
+## Notes from the 1960 service manual
+- **Why the board drives pin 14.** The manual lists only separate H/V sync (TTL, positive or negative). The 1960's horizontal sync chip is a TDA2595, which can separate vertical sync from composite sync, but its vertical output (pin 9) isn't connected; the vertical circuit takes sync only from the V input (manual pages 1, 14 and 19). Csync on pin 13 alone would lock the picture horizontally and roll it vertically. That's why this board sends csync on pin 13 and a separate vertical sync on pin 14, and why a csync-only SCART-to-VGA adapter may not work on a 1960 unless it also drives pin 14.
+- **RGB.** The inputs expect 0.7 Vp-p, the same as SCART. They're AC-coupled into an LM1203 preamp that clamps the black level on every line (page 20), so the board passes RGB straight through with no level shifting or clamping.
+- **Scan range.** 15.75–38 kHz horizontal and 50–87 Hz vertical. 240p, 480i and 480p are in range; 720p (45 kHz) is not.
+- **If the monitor itself won't hold sync.** With a 31.5 kHz crosshatch, TP2 should read 5.7 V (set with VR128); then set H-Hold with VR136. B+ is factory-set to 86 V at TP1 (VR831). See manual pages 8–9.
+- **Who made it.** The block diagram (page 14) is a Lite-On Technology drawing for their CM1438M/CM1445M chassis. The 1960's 38 kHz spec matches the CM1438M.
 
 ## Troubleshooting
 | Symptom | Check |
 |---|---|
 | No picture lock at all | The JP1/JP2 vs U2 choice. U1 orientation. The cable must carry composite, luma or 75 Ω csync on SCART pin 20, not TTL csync. |
-| Picture rolls vertically | V sync path: U1 pin 3 → U2 or JP2 → R7 → VGA pin 14 |
+| Picture rolls vertically | V sync path: U1 pin 3 → U2 or JP2 → R7 → VGA pin 14. The 1960 can't get vertical sync from pin 13, so pin 14 must carry it. |
+| Picture too tall, top and bottom cut off | Normal for 240p on the 1960. Turn Vert. Size down; see [Setting up the 1960](#setting-up-the-1960). |
 | Top few lines bent | Normal with composite sync on the H pin. Adjust H hold/phase. |
 | Colors missing or wrong | The SCART cable's RGB wiring, and the 1960's Mono/Color switch |
 | Left and right swapped | Your PJ-307 clone is mirrored. Harmless: swap the speakers. |
