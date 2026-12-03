@@ -1,6 +1,7 @@
 Ref,Qty,Value,Description,Footprint / package
 U1,1,LM1881M,Video sync separator,SOIC-8 3.9x4.9 mm
 U2,1,74HCT125,Quad buffer (optional - see JP1/JP2),DIP-14 0.3in
+(U2),1,DIP-14 socket,"Socket for U2, recommended if fitting U2",DIP-14 0.3in
 R1,1,75 ohm,Video input termination,Axial 1/4 W 7.62 mm pitch
 R2,1,620 ohm,Chroma filter,Axial 1/4 W 7.62 mm pitch
 R3,1,680k,LM1881 Rset,Axial 1/4 W 7.62 mm pitch

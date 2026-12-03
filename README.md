@@ -1,20 +1,21 @@
-# SCART → Commodore 1960 sync adapter (v5)
+# SCART → Commodore 1960 sync adapter (v5.1)
 
-![Top and bottom renders of the board, made from the Gerber files](images/scart1960_v5_preview.png)
+![Top and bottom renders of the board, made from the Gerber files](images/scart1960_v5.1_preview.png)
 
 Console RGB from a right-angle SCART socket passes straight through to the Commodore 1960's VGA input. An LM1881M takes sync off the composite video on SCART pin 20 and outputs csync on VGA pin 13 (H) and V sync on VGA pin 14. An optional 74HCT125 buffers both sync lines. Console stereo audio comes out on a PJ-307 3.5 mm jack, since the 1960 has no audio. The jack is optional; see "Video without the audio jack" below.
 
 ## Repository layout
-- `gerbers/scart1960_v5_gerbers.zip`: fab files (Gerber X2 + Excellon). This is the only file a board house needs.
+- `gerbers/scart1960_v5.1_gerbers.zip`: fab files (Gerber X2 + Excellon). This is the only file a board house needs.
 - `kicad/`: KiCad 7 board and project, plus `scart1960.pretty` (the SCART and PJ-307 footprints) and `fp-lib-table`.
 - `BOM.csv`: parts list.
-- `images/`: top, bottom and combined renders made from the Gerbers.
+- `ASSEMBLY.md`: step-by-step assembly guide with a labelled assembly drawing (part placement, pin 1 and polarity, build options, checks before power).
+- `images/`: the assembly drawing, plus top, bottom and combined renders made from the Gerbers.
 
 There is no schematic file: the board was generated directly. The circuit is documented in the netlist and electrical review below.
 
 ## Fab settings
 - 60 × 70 mm, 2 layers, 1.6 mm FR-4, 1 oz copper. Any color and surface finish.
-- Upload `gerbers/scart1960_v5_gerbers.zip` as-is.
+- Upload `gerbers/scart1960_v5.1_gerbers.zip` as-is.
 - Checked against both JLCPCB's and PCBWay's published minimums:
   - Annular ring ≥ 0.15 mm
   - Drill ≥ 0.3 mm
@@ -27,6 +28,13 @@ There is no schematic file: the board was generated directly. The circuit is doc
   - J4 pin row: 0.9 × 1.9 mm
   - J4 sleeve: 1.1 × 2.3 mm
 - J4 peg holes: 1.5 mm non-plated, at least 0.9 mm from the board edge
+
+## What changed in v5.1
+- **Component values are printed on the top silkscreen.**
+  - Resistor values sit inside each resistor outline, with the reference just past the end pad.
+  - The capacitors, LM1881, 74HCT125 and fuse have their value beside or inside the part.
+  - Every label was checked against the pads (at least 0.15 mm clear of each solder-mask opening), the holes, the other silkscreen and the board edge.
+- **Only the silkscreen changed.** The copper, solder mask, paste, outline and drill files are identical to v5 apart from timestamps, so every v5 electrical and connectivity check still applies.
 
 ## What changed in v5
 - **J4 is now a PJ-307, the common 5-pin through-hole 3.5 mm stereo jack** sold cheaply on AliExpress. It replaces the CUI SJ1-3533NG.
@@ -120,20 +128,21 @@ Print the board top view at 100% scale and press your actual parts onto it:
 - The PJ-307: its 5 pins should drop into the slots and its 5 plastic pegs into the 1.5 mm holes
 
 ## Bring-up procedure
-1. Solder the SMD parts first (J2, U1, F1), then the through-hole parts, then the connectors. J4 and JP3 can be left off. Video doesn't need them.
+1. Assemble the board following [ASSEMBLY.md](ASSEMBLY.md): SMD parts first (U1, J2, F1), then the through-hole parts, then the connectors. J4 and JP3 can be left off. Video doesn't need them.
 2. Choose how to run the sync: fit U2 and leave JP1/JP2 open, or leave U2 off and bridge both JP1 and JP2.
 3. Before applying power, check 5 V to GND with a meter. It must not read as a dead short.
 4. Power from USB only, with nothing else connected. Expect 4.75–5.25 V across C6 and a draw in the tens of mA at most. Anything near 100 mA means a fault, and F1 trips at about 250 mA.
 5. Connect the console (no monitor yet) and scope R6's and R7's right-hand pads:
    - R6: csync at about 15.7 kHz
    - R7: low pulses about 230 µs wide at 50/60 Hz
-6. Set the 1960's Mono/Color switch to color, then connect it. Adjust H phase and width as needed.
+6. Set the 1960's Mono/Color switch to color, then connect it. Center with Horiz. Phase and set the height with Vert. Size; 240p comes up tall on the 1960 (see [Setting up the 1960](ASSEMBLY.md#setting-up-the-1960)).
 7. Plug powered speakers or an amp into J4. If left and right come out swapped (a mirrored clone), swap the speakers; nothing is wrong electrically. For a mono console with sound on only one side, bridge JP3.
 
 ## Only confirmable on real hardware
 This design has not been built and tested yet.
-- **Composite sync on the H pin.** The 1960's manual specifies separate H/V sync, and V sync is provided separately. Csync on H is the standard method and works on most multisync monitors. If the top few lines bend, that's the vertical-interval serrations; adjust H hold/phase.
-- **RGB black level.** The 1960's manual doesn't say whether it clamps its RGB inputs. Console SCART cables are often AC-coupled. If blacks look grey or brightness pumps with the scene, the monitor isn't clamping.
+- **Composite sync on the H pin.** The 1960's service manual specifies separate H/V sync, and its schematic takes vertical sync only from pin 14, so this board drives pin 14 separately. Pin 13 carries csync into the 1960's TDA2595, a sync chip designed for composite sync. If the top few lines bend, that's the vertical-interval serrations; adjust H hold/phase.
+- **RGB black level.** The 1960's schematic shows its RGB inputs AC-coupled into an LM1203 preamp that clamps the black level every line, so AC-coupled console cables should be fine.
+- **Picture height and sync polarity at 15 kHz.** The 1960's 15 kHz preset is calibrated for CGA's 200 lines and was set up with positive sync. This board outputs negative sync, which the manual allows. Expect to turn Vert. Size down; [Setting up the 1960](ASSEMBLY.md#setting-up-the-1960) has the details and a socket-only polarity fix.
 - **Fit of your specific SCART socket, HD15 and PJ-307** (see the 1:1 check above).
 - **LM1881 supply.** USB can sit at 4.75 V, just under the LM1881's 5 V rated minimum. It works at USB voltages in practice, but use a decent charger and cable. A suspect LM1881M is the first thing to swap if there's no sync at all.
 
